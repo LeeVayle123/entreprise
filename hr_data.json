@@ -1,0 +1,58 @@
+{
+  "departments": [
+    {
+      "id": 1,
+      "name": "Direction",
+      "budget": 250000
+    },
+    {
+      "id": 2,
+      "name": "Informatique",
+      "budget": 180000
+    },
+    {
+      "id": 3,
+      "name": "Commercial",
+      "budget": 120000
+    },
+    {
+      "id": 4,
+      "name": "RH",
+      "budget": 90000
+    },
+    {
+      "id": 5,
+      "name": "Dev backend",
+      "budget": 225000.0
+    }
+  ],
+  "employees": [
+    {
+      "id": 6,
+      "matricule": "20240210218",
+      "first_name": "Lee",
+      "last_name": "L'Américain",
+      "email": "leelamericain@gmail.com",
+      "department_id": 2,
+      "position": "RH",
+      "salary": 1500.0,
+      "hire_date": "2026-06-17",
+      "contract_end": "2026-06-20",
+      "status": "actif"
+    }
+  ],
+  "leave_requests": [
+    {
+      "id": 4,
+      "employee_id": 6,
+      "type": "Maladie",
+      "start_date": "2026-06-20",
+      "end_date": "2026-07-02",
+      "status": "refusé"
+    }
+  ],
+  "meta": {
+    "next_employee_id": 7,
+    "next_leave_id": 5
+  }
+}

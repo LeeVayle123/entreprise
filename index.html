@@ -1,0 +1,83 @@
+{% extends "base.html" %}
+{% block title %}Accueil — HR Manager{% endblock %}
+{% block content %}
+<div class="page-header">
+  <h1>Tableau de bord RH</h1>
+  <p>Vue d'ensemble des effectifs, salaires et congés de l'entreprise.</p>
+</div>
+
+<div class="cards">
+  <div class="card">
+    <div class="label">Effectif actif</div>
+    <div class="value">{{ kpis.total_employees }}</div>
+  </div>
+  <div class="card">
+    <div class="label">Masse salariale</div>
+    <div class="value">{{ "{:,.0f}".format(kpis.total_salary).replace(",", " ") }} €</div>
+  </div>
+  <div class="card">
+    <div class="label">Salaire moyen</div>
+    <div class="value">{{ "{:,.0f}".format(kpis.avg_salary).replace(",", " ") }} €</div>
+  </div>
+  <div class="card">
+    <div class="label">Congés en attente</div>
+    <div class="value">{{ kpis.pending_leaves_count }}</div>
+  </div>
+</div>
+
+<div class="panel">
+  <h2>Services</h2>
+  <table>
+    <thead>
+      <tr>
+        <th>Service</th>
+        <th>Effectif</th>
+        <th>Masse salariale</th>
+        <th>Budget utilisé</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for name, info in kpis.by_department.items() %}
+      <tr>
+        <td>{{ name }}</td>
+        <td>{{ info.count }}</td>
+        <td>{{ "{:,.0f}".format(info.salary).replace(",", " ") }} €</td>
+        <td>
+          <span class="badge {% if info.budget_usage_pct > 95 %}badge-danger{% elif info.budget_usage_pct > 80 %}badge-warning{% else %}badge-success{% endif %}">
+            {{ info.budget_usage_pct }}%
+          </span>
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+
+<div class="panel">
+  <h2>Contrats expirant sous 90 jours</h2>
+  {% if kpis.expiring_contracts %}
+  <table>
+    <thead>
+      <tr>
+        <th>Employé</th>
+        <th>Poste</th>
+        <th>Fin contrat</th>
+        <th>Jours restants</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for c in kpis.expiring_contracts %}
+      <tr>
+        <td>{{ c.first_name }} {{ c.last_name }}</td>
+        <td>{{ c.position }}</td>
+        <td>{{ c.contract_end }}</td>
+        <td><span class="badge badge-warning">{{ c.days_left }} j</span></td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+  <p class="empty-state">Aucun contrat critique pour le moment.</p>
+  {% endif %}
+</div>
+{% endblock %}

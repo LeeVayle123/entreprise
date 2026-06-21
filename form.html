@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+{% block title %}Nouvelle demande — HR Manager{% endblock %}
+{% block content %}
+<div class="page-header">
+  <h1>Nouvelle demande de congé</h1>
+  <a href="{{ url_for('leaves.list_leaves') }}" class="btn btn-outline">← Retour</a>
+</div>
+
+<div class="panel">
+  <form method="POST">
+    <div class="form-grid">
+      <div class="form-group">
+        <label for="employee_id">Employé</label>
+        <select id="employee_id" name="employee_id" required>
+          {% for emp in employees %}
+          <option value="{{ emp.id }}">{{ emp.first_name }} {{ emp.last_name }} ({{ emp.matricule }})</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="form-group">
+        <label for="type">Type de congé</label>
+        <select id="type" name="type" required>
+          <option value="congé payé">Congé payé</option>
+          <option value="maladie">Maladie</option>
+          <option value="RTT">RTT</option>
+          <option value="sans solde">Sans solde</option>
+          <option value="maternité/paternité">Maternité / Paternité</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label for="start_date">Date de début</label>
+        <input type="date" id="start_date" name="start_date" required>
+      </div>
+      <div class="form-group">
+        <label for="end_date">Date de fin</label>
+        <input type="date" id="end_date" name="end_date" required>
+      </div>
+      <div class="form-group">
+        <label for="status">Statut initial</label>
+        <select id="status" name="status">
+          <option value="en attente" selected>En attente</option>
+          <option value="approuvé">Approuvé</option>
+        </select>
+      </div>
+    </div>
+    <div class="form-actions">
+      <button type="submit" class="btn btn-primary">Enregistrer la demande</button>
+      <a href="{{ url_for('leaves.list_leaves') }}" class="btn btn-outline">Annuler</a>
+    </div>
+  </form>
+</div>
+{% endblock %}

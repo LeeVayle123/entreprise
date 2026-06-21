@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Connexion - HR Manager</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+  <style>
+    body {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      background: var(--bg);
+    }
+    .login-container {
+      background: var(--surface);
+      padding: 2.5rem;
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      width: 100%;
+      max-width: 400px;
+    }
+    .login-header {
+      text-align: center;
+      margin-bottom: 2rem;
+    }
+    .login-header h1 {
+      color: var(--primary);
+      font-size: 1.8rem;
+      margin-bottom: 0.5rem;
+    }
+    .login-header p {
+      color: var(--muted);
+      font-size: 0.9rem;
+    }
+    .form-group {
+      margin-bottom: 1.5rem;
+    }
+    .btn-block {
+      width: 100%;
+      padding: 0.75rem;
+      font-size: 1rem;
+    }
+    .flashes {
+      margin-bottom: 1.5rem;
+    }
+  </style>
+</head>
+<body>
+  <div class="login-container">
+    <div class="login-header">
+      <h1>HR Decision</h1>
+      <p>Veuillez vous connecter pour continuer</p>
+    </div>
+    
+    <div class="flashes">
+      {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+          {% for category, message in messages %}
+            <div class="alert alert-{{ category }}">{{ message }}</div>
+          {% endfor %}
+        {% endif %}
+      {% endwith %}
+    </div>
+
+    <div class="login-tabs" style="display: flex; margin-bottom: 1.5rem; border-bottom: 2px solid var(--border); gap: 1rem;">
+      <button onclick="switchTab('employee')" id="tab-employee" style="flex: 1; padding: 0.5rem; background: none; border: none; border-bottom: 2px solid var(--primary); color: var(--primary); font-weight: bold; cursor: pointer;">Employé</button>
+      <button onclick="switchTab('admin')" id="tab-admin" style="flex: 1; padding: 0.5rem; background: none; border: none; border-bottom: 2px solid transparent; color: var(--muted); font-weight: bold; cursor: pointer;">Administrateur</button>
+    </div>
+
+    <form method="POST" action="{{ url_for('auth.login') }}" id="form-employee">
+      <input type="hidden" name="login_type" value="employee">
+      <div class="form-group">
+        <label for="matricule">Matricule</label>
+        <input type="text" id="matricule" name="matricule" required autofocus placeholder="Ex: EMP001">
+      </div>
+      <div class="form-group">
+        <label for="full_name">Nom complet</label>
+        <input type="text" id="full_name" name="full_name" required placeholder="Ex: Jean Dupont">
+      </div>
+      <button type="submit" class="btn btn-primary btn-block">Accéder à mon espace</button>
+    </form>
+
+    <form method="POST" action="{{ url_for('auth.login') }}" id="form-admin" style="display: none;">
+      <input type="hidden" name="login_type" value="admin">
+      <div class="form-group">
+        <label for="username">Nom d'utilisateur</label>
+        <input type="text" id="username" name="username" placeholder="Ex: admin">
+      </div>
+      <div class="form-group">
+        <label for="password">Mot de passe</label>
+        <input type="password" id="password" name="password" placeholder="Votre mot de passe">
+      </div>
+      <button type="submit" class="btn btn-primary btn-block" style="background: var(--navy); border-color: var(--navy);">Se connecter (Admin)</button>
+    </form>
+
+    <script>
+      function switchTab(tab) {
+        if (tab === 'employee') {
+          document.getElementById('form-employee').style.display = 'block';
+          document.getElementById('form-admin').style.display = 'none';
+          document.getElementById('tab-employee').style.borderBottomColor = 'var(--primary)';
+          document.getElementById('tab-employee').style.color = 'var(--primary)';
+          document.getElementById('tab-admin').style.borderBottomColor = 'transparent';
+          document.getElementById('tab-admin').style.color = 'var(--muted)';
+          
+          document.getElementById('matricule').setAttribute('required', 'required');
+          document.getElementById('full_name').setAttribute('required', 'required');
+          document.getElementById('username').removeAttribute('required');
+          document.getElementById('password').removeAttribute('required');
+        } else {
+          document.getElementById('form-employee').style.display = 'none';
+          document.getElementById('form-admin').style.display = 'block';
+          document.getElementById('tab-admin').style.borderBottomColor = 'var(--primary)';
+          document.getElementById('tab-admin').style.color = 'var(--primary)';
+          document.getElementById('tab-employee').style.borderBottomColor = 'transparent';
+          document.getElementById('tab-employee').style.color = 'var(--muted)';
+          
+          document.getElementById('username').setAttribute('required', 'required');
+          document.getElementById('password').setAttribute('required', 'required');
+          document.getElementById('matricule').removeAttribute('required');
+          document.getElementById('full_name').removeAttribute('required');
+        }
+      }
+    </script>
+  </div>
+</body>
+</html>

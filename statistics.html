@@ -1,0 +1,193 @@
+{% extends "base.html" %}
+{% block title %}Statistiques — HR Manager{% endblock %}
+{% block page_title %}Statistiques RH{% endblock %}
+{% block content %}
+
+<div class="dashboard-grid">
+  <!-- Top Cards -->
+  <div class="top-cards" style="grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));">
+    <div class="stat-card">
+      <div class="label">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="4" width="20" height="16" rx="2" ry="2"></rect><line x1="12" y1="4" x2="12" y2="20"></line><line x1="2" y1="12" x2="22" y2="12"></line></svg>
+        Masse Salariale Totale
+      </div>
+      <div class="value">${{ "{:,.2f}".format(total_payroll) }}</div>
+    </div>
+    <div class="stat-card">
+      <div class="label">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="1" x2="12" y2="23"></line><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"></path></svg>
+        Salaire Moyen
+      </div>
+      <div class="value">${{ "{:,.2f}".format(avg_salary) }}</div>
+    </div>
+    <div class="stat-card">
+      <div class="label">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>
+        Congés en Attente
+      </div>
+      <div class="value">{{ pending_leaves }}</div>
+    </div>
+  </div>
+
+  <!-- Charts Layout -->
+  <div class="bottom-section" style="grid-template-columns: 2fr 1fr; gap: 1.5rem; margin-top: 1.5rem;">
+    <!-- Average Salary Bar Chart -->
+    <div class="panel">
+      <h2>Salaire Moyen par Département ($)</h2>
+      <p class="subtitle" style="color: var(--text-muted); font-size: 0.85rem; margin-bottom: 1rem;">Comparatif des rémunérations moyennes par secteur</p>
+      <div class="chart-container" style="height: 350px;">
+        <canvas id="salaryDeptChart"></canvas>
+      </div>
+    </div>
+
+    <!-- Doughnuts Side Column -->
+    <div style="display: flex; flex-direction: column; gap: 1.5rem;">
+      <!-- Employee Status Chart -->
+      <div class="panel">
+        <h2>Statut des Employés</h2>
+        <div class="chart-container" style="height: 180px; position: relative;">
+          <canvas id="empStatusChart"></canvas>
+        </div>
+      </div>
+
+      <!-- Leave Status Chart -->
+      <div class="panel">
+        <h2>Statut des Congés</h2>
+        <div class="chart-container" style="height: 180px; position: relative;">
+          <canvas id="leaveStatusChart"></canvas>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+{% endblock %}
+
+{% block scripts %}
+<script>
+  // Colors theme
+  const colors = {
+    navy: '#000033',
+    blue: '#4318ff',
+    lightBlue: '#6ad2ff',
+    green: '#05cd99',
+    amber: '#ffb547',
+    red: '#ee5d50',
+    gray: '#a3aed1'
+  };
+
+  // Salary by Department Bar Chart
+  const ctxSalary = document.getElementById('salaryDeptChart').getContext('2d');
+  const salaryLabels = {{ salary_chart_labels | tojson }};
+  const salaryData = {{ salary_chart_averages | tojson }};
+
+  const gradientSalary = ctxSalary.createLinearGradient(0, 0, 0, 350);
+  gradientSalary.addColorStop(0, colors.blue);
+  gradientSalary.addColorStop(1, colors.lightBlue);
+
+  new Chart(ctxSalary, {
+    type: 'bar',
+    data: {
+      labels: salaryLabels.length ? salaryLabels : ['Aucun'],
+      datasets: [{
+        label: 'Salaire Moyen ($)',
+        data: salaryData.length ? salaryData : [0],
+        backgroundColor: gradientSalary,
+        borderRadius: 8,
+        barThickness: 30,
+        hoverBackgroundColor: colors.navy
+      }]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      plugins: {
+        legend: { display: false },
+        tooltip: {
+          backgroundColor: colors.navy,
+          padding: 10,
+          cornerRadius: 8
+        }
+      },
+      scales: {
+        y: {
+          grid: { color: 'rgba(0,0,0,0.05)', drawBorder: false },
+          ticks: { color: colors.gray }
+        },
+        x: {
+          grid: { display: false },
+          ticks: { color: colors.gray }
+        }
+      }
+    }
+  });
+
+  // Employee Status Doughnut Chart
+  const ctxEmpStatus = document.getElementById('empStatusChart').getContext('2d');
+  const empCounts = {{ emp_status_counts | tojson }};
+  new Chart(ctxEmpStatus, {
+    type: 'doughnut',
+    data: {
+      labels: ['Actif', 'Inactif', 'Suspendu'],
+      datasets: [{
+        data: [empCounts.actif, empCounts.inactif, empCounts.suspendu],
+        backgroundColor: [colors.green, colors.gray, colors.red],
+        borderWidth: 2,
+        borderColor: '#ffffff'
+      }]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      plugins: {
+        legend: {
+          position: 'right',
+          labels: {
+            boxWidth: 12,
+            color: colors.navy,
+            font: { size: 11, weight: '600' }
+          }
+        },
+        tooltip: {
+          backgroundColor: colors.navy
+        }
+      },
+      cutout: '65%'
+    }
+  });
+
+  // Leave Status Doughnut Chart
+  const ctxLeaveStatus = document.getElementById('leaveStatusChart').getContext('2d');
+  const leaveCounts = {{ leave_status_counts | tojson }};
+  new Chart(ctxLeaveStatus, {
+    type: 'doughnut',
+    data: {
+      labels: ['Approuvé', 'En attente', 'Refusé'],
+      datasets: [{
+        data: [leaveCounts.approuvé, leaveCounts['en attente'], leaveCounts.refusé],
+        backgroundColor: [colors.green, colors.amber, colors.red],
+        borderWidth: 2,
+        borderColor: '#ffffff'
+      }]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      plugins: {
+        legend: {
+          position: 'right',
+          labels: {
+            boxWidth: 12,
+            color: colors.navy,
+            font: { size: 11, weight: '600' }
+          }
+        },
+        tooltip: {
+          backgroundColor: colors.navy
+        }
+      },
+      cutout: '65%'
+    }
+  });
+</script>
+{% endblock %}
